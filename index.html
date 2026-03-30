@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Coins</title>
+
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial;
+      background: #f8f8f8;
+    }
+
+    .container {
+      max-width: 450px;
+      margin: auto;
+      padding: 15px;
+    }
+
+    /* HEADER */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .header h2 {
+      margin: 0;
+    }
+
+    .badge {
+      background: red;
+      color: white;
+      font-size: 12px;
+      padding: 2px 6px;
+      border-radius: 50%;
+      position: absolute;
+      top: -5px;
+      right: -8px;
+    }
+
+    /* BALANCE */
+    .balance {
+      background: white;
+      padding: 12px;
+      border-radius: 12px;
+      margin-top: 10px;
+      font-weight: bold;
+    }
+
+    /* INPUT */
+    .input {
+      width: 100%;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid #ddd;
+      margin-top: 10px;
+    }
+
+    /* PROFILE */
+    .profile {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: white;
+      padding: 10px;
+      border-radius: 12px;
+      margin-top: 10px;
+    }
+
+    .profile img {
+      width: 50px;
+      border-radius: 50%;
+    }
+
+    .verified {
+      color: #1da1f2;
+    }
+
+    /* COINS GRID */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3,1fr);
+      gap: 10px;
+      margin-top: 15px;
+    }
+
+    .coin {
+      background: white;
+      padding: 15px;
+      text-align: center;
+      border-radius: 12px;
+      border: 1px solid #eee;
+    }
+
+    .coin.active {
+      border: 2px solid #ff2c55;
+    }
+
+    .coin span {
+      display: block;
+      font-size: 12px;
+      color: gray;
+    }
+
+    /* BUTTON */
+    .buy {
+      width: 100%;
+      padding: 15px;
+      background: #ff2c55;
+      color: white;
+      border: none;
+      border-radius: 12px;
+      margin-top: 15px;
+      font-size: 16px;
+    }
+
+    /* BOX */
+    .box {
+      background: white;
+      padding: 10px;
+      margin-top: 15px;
+      border-radius: 12px;
+    }
+
+    /* BOTTOM NAV */
+    .nav {
+      position: fixed;
+      bottom: 0;
+      width: 100%;
+      max-width: 450px;
+      background: white;
+      display: flex;
+      justify-content: space-around;
+      padding: 10px 0;
+      border-top: 1px solid #ddd;
+    }
+
+    .nav div {
+      text-align: center;
+      font-size: 12px;
+    }
+
+    /* TOAST */
+    .toast {
+      position: fixed;
+      bottom: 70px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: black;
+      color: white;
+      padding: 10px 20px;
+      border-radius: 20px;
+      opacity: 0;
+      transition: 0.3s;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+
+  </style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <!-- HEADER -->
+  <div class="header">
+    <h2>Get Coins</h2>
+
+    <div style="position:relative;">
+      🔔
+      <span id="badge" class="badge">0</span>
+    </div>
+  </div>
+
+  <!-- BALANCE -->
+  <div class="balance" id="balance">Coins: 0</div>
+
+  <!-- INPUT -->
+  <input id="username" class="input" placeholder="Enter username" oninput="findUser()">
+
+  <!-- PROFILE -->
+  <div id="profile" class="profile" style="display:none;">
+    <img id="pimg">
+    <div>
+      <b id="pname"></b> <span class="verified">✔</span><br>
+      <small id="pinfo"></small>
+    </div>
+  </div>
+
+  <!-- COINS -->
+  <div class="grid">
+    <div class="coin active" onclick="select(this,30)">🪙 30 <span>$0.31</span></div>
+    <div class="coin" onclick="select(this,350)">🪙 350 <span>$3.50</span></div>
+    <div class="coin" onclick="select(this,700)">🪙 700 <span>$7.00</span></div>
+    <div class="coin" onclick="select(this,1400)">🪙 1400 <span>$14.00</span></div>
+    <div class="coin" onclick="select(this,3500)">🪙 3500 <span>$35.00</span></div>
+    <div class="coin">Custom</div>
+  </div>
+
+  <button class="buy" onclick="buyCoins()">Buy Coins</button>
+  <button class="buy" onclick="sendCoins()">Send Coins</button>
+
+  <!-- NOTIFICATIONS -->
+  <div class="box">
+    <b>Notifications</b>
+    <div id="notifications"></div>
+  </div>
+
+  <!-- HISTORY -->
+  <div class="box">
+    <b>History</b>
+    <div id="history"></div>
+  </div>
+
+</div>
+
+<!-- BOTTOM NAV -->
+<div class="nav">
+  <div>🏠<br>Home</div>
+  <div>💰<br>Wallet</div>
+  <div>👤<br>Profile</div>
+</div>
+
+<div id="toast" class="toast">Done</div>
+
+<script>
+let selectedAmount = 30;
+
+function select(el, amount){
+  document.querySelectorAll(".coin").forEach(c=>c.classList.remove("active"));
+  el.classList.add("active");
+  selectedAmount = amount;
+}
+
+function showToast(msg){
+  let t=document.getElementById("toast");
+  t.innerText=msg;
+  t.classList.add("show");
+  setTimeout(()=>t.classList.remove("show"),2000);
+}
+
+/* DEMO (connect your Firebase here) */
+function buyCoins(){ showToast("Coins added"); }
+function sendCoins(){ showToast("Sent successfully"); }
+
+function findUser(){
+  let u=document.getElementById("username").value;
+  if(u){
+    document.getElementById("profile").style.display="flex";
+    document.getElementById("pimg").src="https://i.pravatar.cc/100";
+    document.getElementById("pname").innerText="@"+u;
+    document.getElementById("pinfo").innerText="User preview";
+  }
+}
+</script>
+
+</body>
+</html>
